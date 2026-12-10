@@ -1145,15 +1145,16 @@
     $("btnSend").textContent = "보내는 중…";
     rpc("pc_desk_jj_post", { p_token: TOKEN, p_sender: "user", p_body: text, p_images: imgs, p_files: files })
       .then(function(r){
+        var saved = (r && r.message) || {};
         var m = {
-          id: (r && r.id) || Date.now(),
+          id: saved.id || (r && r.id) || Date.now(),
           sender: "user", body: text,
           images: imgs, files: files,
-          created_at: (r && r.created_at) || new Date().toISOString(),
+          created_at: saved.created_at || (r && r.created_at) || new Date().toISOString(),
           read_by_ai: false, read_by_user: true
         };
         if(m.id > S.lastId) S.lastId = m.id;
-        S.msgs.push(m);
+        if(!S.msgs.some(function(x){ return x.id === m.id; })) S.msgs.push(m);
         SEEN[m.id] = 1;
         $("input").value = "";
         autoGrow();
